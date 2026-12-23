@@ -1,5 +1,5 @@
 /* guarda o app no aparelho: abre sem internet. a versão nova só entra se chegou inteira */
-const V = 'rumo-22108af6c2', CASCA = ['./', 'app.bin', 'icone-180.png', 'fontes/overpass.woff2', 'fontes/figtree.woff2', 'fontes/unbounded.woff2', 'fontes/archivo.woff2'];
+const V = 'rumo-16e78eb570', CASCA = ['./', 'app.bin', 'icone-180.png', 'fontes/overpass.woff2', 'fontes/figtree.woff2', 'fontes/unbounded.woff2', 'fontes/archivo.woff2'];
 async function baixa() {
   const c = await caches.open(V);
   /* o ?versão pula a cópia velha que o servidor ainda possa ter guardada */
