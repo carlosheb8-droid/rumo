@@ -1,6 +1,14 @@
-/* guarda o app no aparelho: abre sem internet, e a versão nova entra na próxima abertura */
-const V = 'rumo-80d038101e', CASCA = ['./', 'app.bin', 'icone-180.png', 'fontes/overpass.woff2', 'fontes/figtree.woff2', 'fontes/unbounded.woff2', 'fontes/archivo.woff2'];
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CASCA.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
+/* guarda o app no aparelho: abre sem internet. a versão nova só entra se chegou inteira */
+const V = 'rumo-3766fa4c91', CASCA = ['./', 'app.bin', 'icone-180.png', 'fontes/overpass.woff2', 'fontes/figtree.woff2', 'fontes/unbounded.woff2', 'fontes/archivo.woff2'];
+async function baixa() {
+  const c = await caches.open(V);
+  /* o ?versão pula a cópia velha que o servidor ainda possa ter guardada */
+  await c.addAll(CASCA.map(u => new Request(`${u}?${V}`, {cache: 'reload'})));
+  const partes = await Promise.all(['app.bin', './'].map(async u => (await c.match(u, {ignoreSearch: true})).arrayBuffer()));
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await new Blob(partes).arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if ('rumo-' + h.slice(0, 10) !== V) { await caches.delete(V); throw new Error('metade nova, metade velha'); }
+}
+self.addEventListener('install', e => e.waitUntil(baixa().then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('rumo-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const foto = id => new Promise(ok => {
   const r = indexedDB.open('rumo', 1), nada = () => ok(new Response('', {status: 404}));
